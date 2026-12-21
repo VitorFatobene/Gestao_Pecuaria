@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FieldLabel, FieldRequirementLegend } from '../../../components/FieldRequirementBadge'
 import { FormFeedback } from '../../../components/FormFeedback'
@@ -19,6 +19,7 @@ type FormErrors = {
 }
 
 export function PastoModalForm({ pasto, isSaving, onClose, onSubmit }: PastoModalFormProps) {
+  const dialogRef = useRef<HTMLElement>(null)
   const [nome, setNome] = useState(pasto?.nome ?? '')
   const [areaAlqueires, setAreaAlqueires] = useState(
     pasto ? hectaresParaAlqueiresPaulistas(pasto.areaHectares).toFixed(2) : '',
@@ -35,7 +36,21 @@ export function PastoModalForm({ pasto, isSaving, onClose, onSubmit }: PastoModa
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        event.preventDefault()
         onClose()
+      }
+      if (event.key === 'Tab') {
+        const fields = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled)')
+        if (!fields?.length) return
+        const first = fields[0]
+        const last = fields[fields.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
       }
     }
 
@@ -49,6 +64,8 @@ export function PastoModalForm({ pasto, isSaving, onClose, onSubmit }: PastoModa
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    event.stopPropagation()
+    if (isSaving) return
 
     const parsedAreaAlqueires = Number(areaAlqueires)
     const nextErrors: FormErrors = {}
@@ -79,6 +96,7 @@ export function PastoModalForm({ pasto, isSaving, onClose, onSubmit }: PastoModa
   const modal = (
     <div className="conta-pagar-modal-overlay" role="presentation" onMouseDown={onClose}>
       <section
+        ref={dialogRef}
         className="conta-pagar-modal"
         role="dialog"
         aria-modal="true"
