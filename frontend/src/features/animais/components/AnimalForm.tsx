@@ -2,6 +2,7 @@ import { Save } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { FieldLabel, FieldRequirementLegend } from '../../../components/FieldRequirementBadge'
 import { FormFeedback, type FormFeedbackType } from '../../../components/FormFeedback'
+import { PastoSelect } from '../../pastos/components/PastoSelect'
 import { buscarPastosDropdown } from '../services/animalService'
 import {
   type Animal,
@@ -77,7 +78,7 @@ export function AnimalForm({ animal, isSaving, feedback, feedbackType = 'error',
     }
 
     window.requestAnimationFrame(() => {
-      const field = document.querySelector<HTMLElement>('.animal-form label:has(small) input, .animal-form label:has(small) select')
+      const field = document.querySelector<HTMLElement>('.animal-form label:has(small) input, .animal-form label:has(small) select, .animal-form .pasto-select-field:has(small) select')
       field?.focus()
       field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
@@ -234,22 +235,18 @@ export function AnimalForm({ animal, isSaving, feedback, feedbackType = 'error',
             {errors.pesoKg && <small>{errors.pesoKg}</small>}
           </label>
 
-          <label>
-            <FieldLabel requirement="required">Pasto</FieldLabel>
-            <select
-              value={formData.pastoId || ''}
-              onChange={(event) => updateField('pastoId', Number(event.target.value))}
-              disabled={isLoadingPastos}
-            >
-              <option value="">{isLoadingPastos ? 'Carregando pastos...' : 'Selecione um pasto'}</option>
-              {pastos.map((pasto) => (
-                <option key={pasto.id} value={pasto.id}>
-                  {pasto.nome}
-                </option>
-              ))}
-            </select>
-            {errors.pastoId && <small>{errors.pastoId}</small>}
-          </label>
+          <PastoSelect
+            value={formData.pastoId}
+            pastos={pastos}
+            isLoading={isLoadingPastos}
+            disabled={isSaving}
+            error={errors.pastoId}
+            onChange={(id) => {
+              updateField('pastoId', id)
+              setErrors((current) => ({ ...current, pastoId: undefined }))
+            }}
+            onCreated={(pasto) => setPastos((current) => [...current, pasto])}
+          />
 
           <label>
             <FieldLabel requirement="required">Data da Compra</FieldLabel>

@@ -5806,6 +5806,37 @@ td {
   padding-top: 6px;
 }
 
+.pasto-select-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pasto-select-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pasto-select-controls select {
+  flex: 1;
+  min-width: 0;
+}
+
+.pasto-create-button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+.pasto-create-button:focus-visible {
+  outline: 3px solid #2e7a57;
+  outline-offset: 2px;
+}
+
 .compra-page {
   display: grid;
   gap: 22px;

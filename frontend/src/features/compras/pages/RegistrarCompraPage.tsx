@@ -19,6 +19,7 @@ import { criarCompra } from '../services/compraService'
 import { type CompraRequest, type TipoRateioCompra } from '../types/compra.types'
 import { WeightDisplay } from '../../../components/WeightDisplay'
 import { calcularValorPorArroba } from '../../../utils/peso'
+import { PastoSelect } from '../../pastos/components/PastoSelect'
 
 type CompraAnimalFormState = {
   codigoAnimal: string
@@ -133,7 +134,7 @@ export function RegistrarCompraPage() {
     }
 
     window.requestAnimationFrame(() => {
-      const field = document.querySelector<HTMLElement>('.compra-form label:has(small) input, .compra-form label:has(small) select, .compra-form label:has(small) textarea')
+      const field = document.querySelector<HTMLElement>('.compra-form label:has(small) input, .compra-form label:has(small) select, .compra-form label:has(small) textarea, .compra-form .pasto-select-field:has(small) select')
       field?.focus()
       field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
@@ -492,22 +493,18 @@ export function RegistrarCompraPage() {
                     {animalErrors[index]?.raca && <small>{animalErrors[index]?.raca}</small>}
                   </label>
 
-                  <label>
-                    <FieldLabel requirement="required">Pasto</FieldLabel>
-                    <select
-                      value={animal.pastoId}
-                      onChange={(event) => updateAnimalField(index, 'pastoId', event.target.value)}
-                      disabled={isLoadingPastos}
-                    >
-                      <option value="">{isLoadingPastos ? 'Carregando pastos...' : 'Selecione um pasto'}</option>
-                      {pastos.map((pasto) => (
-                        <option value={pasto.id} key={pasto.id}>
-                          {pasto.nome}
-                        </option>
-                      ))}
-                    </select>
-                    {animalErrors[index]?.pastoId && <small>{animalErrors[index]?.pastoId}</small>}
-                  </label>
+                  <PastoSelect
+                    value={animal.pastoId}
+                    pastos={pastos}
+                    isLoading={isLoadingPastos}
+                    disabled={isSaving}
+                    error={animalErrors[index]?.pastoId}
+                    onChange={(id) => {
+                      updateAnimalField(index, 'pastoId', id ? String(id) : '')
+                      setAnimalErrors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, pastoId: undefined } : item))
+                    }}
+                    onCreated={(pasto) => setPastos((current) => [...current, pasto])}
+                  />
 
                   <div className="compra-custo-e-arroba">
                     <label>
