@@ -1,4 +1,4 @@
-import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, ReceiptText, Scale, Store, Tag, X } from 'lucide-react'
+import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, NotebookText, ReceiptText, Scale, Store, Tag, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useModalLifecycle } from '../../../hooks/useModalLifecycle'
 import {
@@ -19,6 +19,7 @@ import { ContaPagarStatusBadge, ParcelaStatusBadge } from './ContaPagarStatusBad
 import { ParcelaCard } from './ParcelaCard'
 import { WeightDisplay } from '../../../components/WeightDisplay'
 import { calcularValorPorArroba } from '../../../utils/peso'
+import { DetailsSection } from '../../../components/DetailsSection'
 
 type ContaPagarDetailsModalProps = {
   conta: ContaPagar
@@ -46,7 +47,7 @@ export function ContaPagarDetailsModal({
   return createPortal(
     <div className="conta-pagar-modal-overlay" role="presentation" onMouseDown={onClose}>
       <section
-        className="conta-pagar-details-modal"
+        className="conta-pagar-details-modal details-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="conta-pagar-details-title"
@@ -73,11 +74,7 @@ export function ContaPagarDetailsModal({
             <ContaPagarStatusBadge status={conta.status} />
           </div>
 
-          <section className="conta-pagar-details-section">
-            <div className="conta-pagar-section-title">
-              <ReceiptText size={18} aria-hidden="true" />
-              <strong>Dados da conta</strong>
-            </div>
+          <DetailsSection title="Dados da conta" icon={ReceiptText} tone="blue">
             <div className="conta-pagar-info-grid">
               <DetailsInfo icon={Tag} label="Categoria" value={formatCategory(conta.categoria)} />
               <DetailsInfo icon={Store} label="Fornecedor" value={conta.fornecedor} />
@@ -88,21 +85,18 @@ export function ContaPagarDetailsModal({
               <DetailsInfo icon={ReceiptText} label="Tipo de pagamento" value={formatPaymentType(conta.tipoPagamento)} />
               <DetailsInfo icon={CheckCircle2} label="Status" value={formatAccountStatus(conta.status)} />
             </div>
-          </section>
+          </DetailsSection>
 
           {conta.observacao && (
-            <section className="conta-pagar-notes">
-              <span>Observação</span>
-              <p>{conta.observacao}</p>
-            </section>
+            <DetailsSection title="Observações" icon={NotebookText} tone="violet">
+              <div className="conta-pagar-notes">
+                <p>{conta.observacao}</p>
+              </div>
+            </DetailsSection>
           )}
 
           {isContaAnimal && (
-            <section className="conta-pagar-details-section">
-              <div className="conta-pagar-section-title">
-                <Scale size={18} aria-hidden="true" />
-                <strong>{conta.compra && conta.compra.quantidadeAnimais > 1 ? 'Animais da compra' : 'Dados do animal'}</strong>
-              </div>
+            <DetailsSection title={conta.compra && conta.compra.quantidadeAnimais > 1 ? 'Animais da compra' : 'Dados do animal'} icon={Scale} tone="cyan">
               {conta.compra && (
                 <div className="conta-pagar-info-grid">
                   <DetailsInfo icon={Store} label="Fornecedor" value={conta.compra.fornecedor} />
@@ -149,14 +143,10 @@ export function ContaPagarDetailsModal({
                   </article>
                 ))}
               </div>
-            </section>
+            </DetailsSection>
           )}
 
-          <section className="conta-pagar-details-section">
-            <div className="conta-pagar-section-title">
-              <CalendarDays size={18} aria-hidden="true" />
-              <strong>Parcelas</strong>
-            </div>
+          <DetailsSection title="Parcelas e vencimentos" icon={CalendarDays} tone="amber" badge={`${conta.parcelas.length} parcelas`}>
 
             <div className="conta-pagar-parcelas-table">
               <table>
@@ -215,7 +205,7 @@ export function ContaPagarDetailsModal({
                 />
               ))}
             </div>
-          </section>
+          </DetailsSection>
         </div>
 
         <div className="conta-pagar-details-actions">

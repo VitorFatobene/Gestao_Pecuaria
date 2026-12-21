@@ -1,8 +1,9 @@
-import { Trash2, X } from 'lucide-react'
+import { Beef, ClipboardList, Layers, Trash2, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { type Lote, type LoteAnimal } from '../types/lote.types'
 import { WeightDisplay } from '../../../components/WeightDisplay'
+import { DetailsSection } from '../../../components/DetailsSection'
 
 type LoteDetailsDrawerProps = {
   lote: Lote
@@ -36,7 +37,7 @@ export function LoteDetailsDrawer({ lote, onClose, onRemoveAnimal }: LoteDetails
   const modal = (
     <div className="animal-drawer-overlay" role="presentation" onMouseDown={onClose}>
       <section
-        className="lote-details-drawer"
+        className="lote-details-drawer details-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="lote-drawer-title"
@@ -53,37 +54,39 @@ export function LoteDetailsDrawer({ lote, onClose, onRemoveAnimal }: LoteDetails
           </button>
         </div>
 
-        <section className="lote-drawer-summary">
-          <div>
-            <span>Quantidade de animais</span>
-            <strong>{numberFormatter.format(lote.quantidadeAnimais)}</strong>
+        <div className="details-columns">
+        <DetailsSection title="Resumo do lote" icon={Layers} tone="violet">
+          <div className="lote-drawer-summary">
+            <div>
+              <span>Quantidade de animais</span>
+              <strong>{numberFormatter.format(lote.quantidadeAnimais)}</strong>
+            </div>
+            <div>
+              <span>Peso total</span>
+              <strong><WeightDisplay pesoKg={lote.pesoTotalKg} /></strong>
+            </div>
+            <div>
+              <span>Data de criacao</span>
+              <strong>{lote.criadoEm ? dateFormatter.format(new Date(lote.criadoEm)) : '-'}</strong>
+            </div>
+            <div>
+              <span>Status</span>
+              <strong>{formatStatus(lote.status)}</strong>
+            </div>
           </div>
-          <div>
-            <span>Peso total</span>
-            <strong><WeightDisplay pesoKg={lote.pesoTotalKg} /></strong>
-          </div>
-          <div>
-            <span>Data de criacao</span>
-            <strong>{lote.criadoEm ? dateFormatter.format(new Date(lote.criadoEm)) : '-'}</strong>
-          </div>
-          <div>
-            <span>Status</span>
-            <strong>{formatStatus(lote.status)}</strong>
-          </div>
-        </section>
+        </DetailsSection>
 
-        <section className="lote-drawer-info">
-          <InfoItem label="Nome" value={lote.nome} />
-          <InfoItem label="Descricao" value={lote.descricao || 'Sem descricao'} />
-        </section>
+        <DetailsSection title="Dados do lote" icon={ClipboardList} tone="blue">
+          <div className="lote-drawer-info">
+            <InfoItem label="Nome" value={lote.nome} />
+            <InfoItem label="Descricao" value={lote.descricao || 'Sem descricao'} />
+          </div>
+        </DetailsSection>
+        </div>
 
         {!canChange && <div className="lote-change-warning">Este lote nao permite alteracoes.</div>}
 
-        <section className="lote-animals-section">
-          <div className="lote-section-title">
-            <span>Animais do lote</span>
-            <strong>{lote.animais.length}</strong>
-          </div>
+        <DetailsSection title="Animais do lote" icon={Beef} tone="cyan" badge={lote.animais.length}>
 
           {lote.animais.length === 0 ? (
             <div className="lote-animals-empty">Nenhum animal associado a este lote.</div>
@@ -127,7 +130,7 @@ export function LoteDetailsDrawer({ lote, onClose, onRemoveAnimal }: LoteDetails
               </table>
             </div>
           )}
-        </section>
+        </DetailsSection>
       </section>
     </div>
   )

@@ -50,7 +50,7 @@ export function AnimalTable({
               <th>Pasto</th>
               <th>Lote atual</th>
               <th>Sexo</th>
-              <th>Valor Pago</th>
+              <th className="animal-valor-pago">Valor Pago</th>
               <th>Data Compra</th>
               <th>Status</th>
               <th>Acoes</th>
@@ -85,7 +85,7 @@ export function AnimalTable({
                     </div>
                   </td>
                   <td>{formatSexo(animal.sexo)}</td>
-                  <td>{currencyFormatter.format(animal.valorPago)}</td>
+                  <td className="animal-valor-pago">{currencyFormatter.format(animal.valorPago)}</td>
                   <td>{dateFormatter.format(new Date(`${animal.dataCompra}T00:00:00Z`))}</td>
                   <td>
                     <span className={`animal-status ${getStatusClass(animal.status)}`}>{formatStatus(animal.status)}</span>

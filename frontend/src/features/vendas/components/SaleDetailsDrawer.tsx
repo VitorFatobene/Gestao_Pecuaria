@@ -8,6 +8,7 @@ import { formatPaymentInstallment, formatPaymentType } from '../utils/paymentFor
 import { SaleStatusBadge } from './SaleStatusBadge'
 import { WeightDisplay } from '../../../components/WeightDisplay'
 import { isPesoInformado } from '../../../utils/peso'
+import { DetailsSection } from '../../../components/DetailsSection'
 
 type SaleDetailsDrawerProps = {
   venda: Venda
@@ -37,7 +38,7 @@ export function SaleDetailsDrawer({ venda, onClose, onOpenPage, onReceiveSale }:
   const modal = (
     <div className="conta-pagar-modal-overlay sale-drawer-overlay" role="presentation" onMouseDown={onClose}>
       <section
-        className="sale-details-drawer"
+        className="sale-details-drawer details-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sale-drawer-title"
@@ -62,11 +63,7 @@ export function SaleDetailsDrawer({ venda, onClose, onOpenPage, onReceiveSale }:
             <SaleStatusBadge status={getSaleStatus(venda)} />
           </div>
 
-          <section className="sale-drawer-section">
-            <div className="sale-section-title">
-              <ReceiptText size={18} aria-hidden="true" />
-              <strong>Dados da venda</strong>
-            </div>
+          <DetailsSection title="Dados da venda" icon={ReceiptText} tone="blue">
             <div className="sale-drawer-info">
               <DrawerInfo label="ID" value={formatSaleId(venda.id)} />
               <DrawerInfo label="Data" value={formatDate(venda.dataVenda)} />
@@ -75,24 +72,21 @@ export function SaleDetailsDrawer({ venda, onClose, onOpenPage, onReceiveSale }:
               <DrawerInfo label="Parcela" value={formatPaymentInstallment(venda.pagamento)} />
               <DrawerInfo label="Status" value={formatSaleStatus(getSaleStatus(venda))} />
             </div>
-          </section>
+          </DetailsSection>
 
-          <section className="sale-sale-summary-metrics" aria-label="Resumo dos animais da venda">
-            <DrawerMetric icon={Tag} label="Quantidade de animais" value={formatQuantidadeAnimais(quantidadeAnimais)} />
-            <DrawerMetric icon={Scale} label="Peso total" value={<WeightDisplay pesoKg={pesoTotalKg} />} />
-            <DrawerMetric
-              icon={CircleDollarSign}
-              label="Valor médio por @"
-              value={venda.valorMedioPorArroba == null ? 'Valor por @ não disponível' : `${currencyFormatter.format(venda.valorMedioPorArroba)}/@`}
-            />
-          </section>
+          <DetailsSection title="Resumo dos animais" icon={Scale} tone="violet">
+            <section className="sale-sale-summary-metrics" aria-label="Resumo dos animais da venda">
+              <DrawerMetric icon={Tag} label="Quantidade de animais" value={formatQuantidadeAnimais(quantidadeAnimais)} />
+              <DrawerMetric icon={Scale} label="Peso total" value={<WeightDisplay pesoKg={pesoTotalKg} />} />
+              <DrawerMetric
+                icon={CircleDollarSign}
+                label="Valor médio por @"
+                value={venda.valorMedioPorArroba == null ? 'Valor por @ não disponível' : `${currencyFormatter.format(venda.valorMedioPorArroba)}/@`}
+              />
+            </section>
+          </DetailsSection>
 
-          <section className="sale-drawer-section sale-drawer-animals">
-            <div className="sale-section-title">
-              <Tag size={18} aria-hidden="true" />
-              <strong>Animais da venda</strong>
-              <span className="sale-section-count">{formatQuantidadeAnimais(quantidadeAnimais)}</span>
-            </div>
+          <DetailsSection title="Animais da venda" icon={Tag} tone="cyan" badge={formatQuantidadeAnimais(quantidadeAnimais)} className="details-wide">
             {animais.length === 0 ? (
               <p className="sale-animals-empty">Os detalhes dos animais não estão disponíveis para esta venda.</p>
             ) : (
@@ -150,22 +144,24 @@ export function SaleDetailsDrawer({ venda, onClose, onOpenPage, onReceiveSale }:
                 </div>
               </>
             )}
-          </section>
+          </DetailsSection>
 
-          <section className="sale-drawer-finance">
-            <DrawerMetric
-              icon={CalendarDays}
-              label="Valor de compra"
-              value={hasPurchaseValue ? currencyFormatter.format(valorCompra) : 'Nao informado'}
-            />
-            <DrawerMetric
-              icon={Scale}
-              label="Lucro estimado"
-              value={lucroEstimado === null ? 'Nao informado' : currencyFormatter.format(lucroEstimado)}
-              tone={lucroEstimado !== null && lucroEstimado < 0 ? 'negative' : 'positive'}
-            />
-            <DrawerMetric icon={MapPin} label="Pasto atual" value={venda.nomePastoAnimal ?? 'Sem pasto atual'} />
-          </section>
+          <DetailsSection title="Resultado financeiro" icon={CircleDollarSign} tone="green" className="details-wide">
+            <div className="sale-drawer-finance sale-finance-grid">
+              <DrawerMetric
+                icon={CalendarDays}
+                label="Valor de compra"
+                value={hasPurchaseValue ? currencyFormatter.format(valorCompra) : 'Nao informado'}
+              />
+              <DrawerMetric
+                icon={Scale}
+                label="Lucro estimado"
+                value={lucroEstimado === null ? 'Nao informado' : currencyFormatter.format(lucroEstimado)}
+                tone={lucroEstimado !== null && lucroEstimado < 0 ? 'negative' : 'positive'}
+              />
+              <DrawerMetric icon={MapPin} label="Pasto atual" value={venda.nomePastoAnimal ?? 'Sem pasto atual'} />
+            </div>
+          </DetailsSection>
         </div>
 
         <div className="sale-drawer-actions">

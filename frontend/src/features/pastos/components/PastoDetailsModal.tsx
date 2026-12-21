@@ -1,7 +1,8 @@
-import { UserMinus, X } from 'lucide-react'
+import { Beef, LandPlot, NotebookText, UserMinus, X } from 'lucide-react'
 import { formatarAreaEmAlqueiresPaulistas } from '../../../utils/area'
 import { type AnimalPasto, type Pasto } from '../types/pastos.types'
 import { WeightDisplay } from '../../../components/WeightDisplay'
+import { DetailsSection } from '../../../components/DetailsSection'
 
 type PastoDetailsModalProps = {
   pasto: Pasto
@@ -24,7 +25,7 @@ export function PastoDetailsModal({
 }: PastoDetailsModalProps) {
   return (
     <div className="modal-backdrop" role="presentation">
-      <section className="pasto-modal pasto-details-modal" role="dialog" aria-modal="true" aria-labelledby="pasto-details-title">
+      <section className="pasto-modal pasto-details-modal details-modal" role="dialog" aria-modal="true" aria-labelledby="pasto-details-title">
         <div className="pasto-modal-header">
           <div>
             <span>Detalhes do pasto</span>
@@ -35,24 +36,24 @@ export function PastoDetailsModal({
           </button>
         </div>
 
-        <div className="pasto-details-grid">
-          <DetailItem label="Nome" value={pasto.nome} />
-          <DetailItem label="Tamanho" value={formatarAreaEmAlqueiresPaulistas(pasto.areaHectares)} />
-          <DetailItem label="Status" value={pasto.ativo ? 'Ativo' : 'Inativo'} />
-          <DetailItem label="Animais no pasto" value={numberFormatter.format(animais.length)} />
-        </div>
+        <DetailsSection title="Dados do pasto" icon={LandPlot} tone="blue">
+          <div className="pasto-details-grid">
+            <DetailItem label="Nome" value={pasto.nome} />
+            <DetailItem label="Tamanho" value={formatarAreaEmAlqueiresPaulistas(pasto.areaHectares)} />
+            <DetailItem label="Status" value={pasto.ativo ? 'Ativo' : 'Inativo'} />
+            <DetailItem label="Animais no pasto" value={numberFormatter.format(animais.length)} />
+          </div>
+        </DetailsSection>
 
         {pasto.descricao && (
-          <div className="pasto-details-description">
-            <span>Descricao</span>
-            <p>{pasto.descricao}</p>
-          </div>
+          <DetailsSection title="Descrição" icon={NotebookText} tone="amber">
+            <div className="pasto-details-description">
+              <p>{pasto.descricao}</p>
+            </div>
+          </DetailsSection>
         )}
 
-        <div className="pasto-animals-list">
-          <div className="pasto-animals-list-header">
-            <h3>Animais presentes</h3>
-          </div>
+        <DetailsSection title="Animais presentes" icon={Beef} tone="cyan" badge={animais.length}>
 
           {isLoading ? (
             <p className="pasto-details-empty">Carregando animais...</p>
@@ -94,7 +95,7 @@ export function PastoDetailsModal({
               </table>
             </div>
           )}
-        </div>
+        </DetailsSection>
       </section>
     </div>
   )

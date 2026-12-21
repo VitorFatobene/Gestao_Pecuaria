@@ -1,4 +1,4 @@
-import { Beef, CalendarDays, Edit3, Eye, LandPlot, PowerOff, Repeat2, X } from 'lucide-react'
+import { Beef, CalendarDays, Edit3, Eye, LandPlot, NotebookText, PowerOff, Repeat2, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { formatarAreaEmAlqueiresPaulistas } from '../../../utils/area'
@@ -6,6 +6,7 @@ import { type PastoDetalhes, type PastoResumo } from '../types/pastos.types'
 import { WeightDisplay } from '../../../components/WeightDisplay'
 import { PastoAnimalsTable } from './PastoAnimalsTable'
 import { StatusBadge } from './PastureCard'
+import { DetailsSection } from '../../../components/DetailsSection'
 
 type PastureDetailsDrawerProps = {
   pasto: PastoResumo
@@ -54,7 +55,7 @@ export function PastureDetailsDrawer({
   const modal = (
     <div className="animal-drawer-overlay" role="presentation" onMouseDown={onClose}>
       <section
-        className="pasture-details-drawer"
+        className="pasture-details-drawer details-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="pasture-drawer-title"
@@ -79,25 +80,24 @@ export function PastureDetailsDrawer({
               <span>{detailPasto.tipoPastagem}</span>
             </div>
 
-            <div className="pasture-drawer-info">
-              <DrawerMetric icon={LandPlot} label="Area" value={formatarAreaEmAlqueiresPaulistas(detailPasto.areaHectares)} />
-              <DrawerMetric icon={Beef} label="Animais alocados" value={numberFormatter.format(detailPasto.quantidadeAnimais)} />
-              <DrawerMetric icon={CalendarDays} label="Data cadastro" value={formatDate(detailPasto.criadoEm)} />
-              <DrawerMetric icon={LandPlot} label="Status cadastro" value={detailPasto.ativo ? 'Ativo' : 'Inativo'} />
-            </div>
+            <DetailsSection title="Dados do pasto" icon={LandPlot} tone="blue">
+              <div className="pasture-drawer-info">
+                <DrawerMetric icon={LandPlot} label="Area" value={formatarAreaEmAlqueiresPaulistas(detailPasto.areaHectares)} />
+                <DrawerMetric icon={Beef} label="Animais alocados" value={numberFormatter.format(detailPasto.quantidadeAnimais)} />
+                <DrawerMetric icon={CalendarDays} label="Data cadastro" value={formatDate(detailPasto.criadoEm)} />
+                <DrawerMetric icon={LandPlot} label="Status cadastro" value={detailPasto.ativo ? 'Ativo' : 'Inativo'} />
+              </div>
+            </DetailsSection>
 
-            <div className="pasture-drawer-notes">
-              <span>Observacoes</span>
-              <p>{detailPasto.descricao || 'Sem observacoes cadastradas.'}</p>
-            </div>
+            <DetailsSection title="Observações" icon={NotebookText} tone="amber">
+              <div className="pasture-drawer-notes">
+                <p>{detailPasto.descricao || 'Sem observacoes cadastradas.'}</p>
+              </div>
+            </DetailsSection>
           </div>
 
           <div className="pasture-details-secondary">
-            <section className="pasture-animals-summary">
-              <div className="pasture-section-title">
-                <span>Animais alocados</span>
-                <strong>{numberFormatter.format(detailPasto.quantidadeAnimais)} animais</strong>
-              </div>
+            <DetailsSection title="Ocupação do pasto" icon={Beef} tone="violet" badge={`${numberFormatter.format(detailPasto.quantidadeAnimais)} ${detailPasto.quantidadeAnimais === 1 ? 'animal' : 'animais'}`} className="pasture-occupation">
 
               {isLoading ? (
                 <p className="pasture-details-empty">Carregando animais alocados...</p>
@@ -125,9 +125,11 @@ export function PastureDetailsDrawer({
               ) : (
                 <p className="pasture-details-empty">Nenhum animal ativo alocado neste pasto.</p>
               )}
-            </section>
+            </DetailsSection>
 
-            <PastoAnimalsTable pastoId={detailPasto.id} />
+            <DetailsSection title="Animais presentes" icon={Beef} tone="cyan">
+              <PastoAnimalsTable pastoId={detailPasto.id} />
+            </DetailsSection>
 
             <div className="pasture-drawer-actions">
               <button type="button" className="secondary-action" onClick={() => onViewAnimals(detailPasto)}>

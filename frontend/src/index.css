@@ -5173,6 +5173,11 @@ td {
   min-width: 1120px;
 }
 
+.animais-table-card .animal-valor-pago {
+  color: var(--danger);
+  font-weight: 700;
+}
+
 .animais-table-card tbody tr.is-selected {
   background: #f1fbf5;
 }
